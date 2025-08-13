@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slimey Logos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="top-bar">
+        <div id="ai-gen-button" title="Generate with AI">✨</div>
+        <div id="editor-button" title="Open Slime Editor">🎨</div>
+        <div id="settings-button">⚙️</div>
+        <div id="mute-button">🔊</div>
+    </div>
+    <div id="settings-panel" class="hidden">
+        <div id="settings-content">
+            <h2>Settings</h2>
+            <div class="setting">
+                <div class="label-container">
+                    <label for="volume-slider">Volume</label>
+                    <span id="volume-value"></span>
+                </div>
+                <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0.8">
+            </div>
+            <div class="setting">
+                <div class="label-container">
+                    <label for="density-slider" title="Lower density means bigger, chunkier particles. Higher density means smaller, more numerous particles.">Slime Density</label>
+                    <span id="density-value"></span>
+                </div>
+                <input type="range" id="density-slider" min="1" max="10" step="1" value="4">
+            </div>
+            <div class="setting">
+                <div class="label-container">
+                    <label for="grab-strength-slider">Grab Strength</label>
+                    <span id="grab-strength-value"></span>
+                </div>
+                <input type="range" id="grab-strength-slider" min="0.001" max="0.1" step="0.001" value="0.01">
+            </div>
+            <div class="setting">
+                <div class="label-container">
+                    <label for="grab-all-toggle">Grab All Slime</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="grab-all-toggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="setting">
+                <div class="label-container">
+                    <label for="scale-slider">Image Scale</label>
+                    <span id="scale-value"></span>
+                </div>
+                <input type="range" id="scale-slider" min="0.1" max="2.0" step="0.01" value="0.6">
+            </div>
+            <div class="setting">
+                <div class="label-container">
+                    <label for="bg-color-picker">Background Color</label>
+                </div>
+                <input type="color" id="bg-color-picker" value="#111111">
+            </div>
+            <div id="image-info">
+                <h3>Image Info</h3>
+                <div class="info-item">
+                    <span>Scaled Size</span>
+                    <span id="image-size-display">N/A</span>
+                </div>
+            </div>
+            <div id="keybinds-info">
+                <h3>Keybinds</h3>
+                <div class="keybind-item">
+                    <span class="key">R</span>
+                    <span>Respawn Slime</span>
+                </div>
+                <div class="keybind-item">
+                    <span class="key">M</span>
+                    <span>Toggle UI</span>
+                </div>
+            </div>
+            <div id="credits-info">
+                <h3>Credits</h3>
+                <div class="credit-item">
+                    <span>Bomb Idea</span>
+                    <span class="credit-name">XDGamer5065</span>
+                </div>
+            </div>
+            <div class="settings-actions">
+                <button id="apply-settings">Apply & Respawn</button>
+                <button id="close-settings">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="warning-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>⚠️ Performance Warning</h2>
+            <p id="warning-message">This image is large and may create over <span id="particle-count-warning"></span> particles. This could cause significant lag or unresponsiveness. Are you sure you want to proceed?</p>
+            <div class="modal-actions">
+                <button id="confirm-spawn">Spawn Anyway</button>
+                <button id="cancel-spawn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ai-gen-modal" class="modal-overlay hidden">
+        <div class="modal-content" id="ai-gen-content">
+            <h2>AI Image Generator</h2>
+            <p>Describe the image you want to create. It will be converted into slime!</p>
+            <div id="ai-gen-form">
+                <textarea id="ai-prompt-input" placeholder="e.g., A cute baby dragon, sticker style, vibrant colors..."></textarea>
+                <div class="ai-gen-options">
+                    <label for="ai-aspect-ratio">Aspect Ratio</label>
+                    <select id="ai-aspect-ratio">
+                        <option value="1:1" selected>Square (1:1)</option>
+                        <option value="4:3">Landscape (4:3)</option>
+                        <option value="3:4">Portrait (3:4)</option>
+                        <option value="16:9">Widescreen (16:9)</option>
+                    </select>
+                </div>
+                <button id="generate-ai-image-btn">Generate</button>
+            </div>
+            <div id="ai-gen-result" class="hidden">
+                <div id="ai-image-preview-container">
+                     <img id="ai-image-preview" src="" alt="AI Generated Image Preview"/>
+                </div>
+                 <div class="modal-actions">
+                    <button id="use-ai-image-btn">Use This Image</button>
+                    <button id="generate-again-btn">Generate Again</button>
+                </div>
+            </div>
+            <div id="ai-gen-loading" class="hidden">
+                <div class="spinner"></div>
+                <p>Generating your masterpiece...</p>
+            </div>
+            <div id="ai-history-container">
+                <h3>Your Previous Creations</h3>
+                <div id="ai-history-grid">
+                    <!-- History images will be populated here -->
+                </div>
+            </div>
+            <div class="modal-actions ai-modal-close-action">
+                 <button id="close-ai-gen-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editor-modal" class="modal-overlay hidden">
+        <div class="modal-content" id="editor-content">
+            <h2>Slime Editor</h2>
+            <p>Draw your creation below. It will be converted into slime!</p>
+            <div id="editor-canvas-container">
+                <canvas id="editor-canvas"></canvas>
+            </div>
+            <div id="editor-controls">
+                <div class="editor-control-group">
+                    <label for="brush-color">Brush Color</label>
+                    <input type="color" id="brush-color" value="#3498db">
+                </div>
+                <div class="editor-control-group">
+                    <label for="brush-size">Brush Size: <span id="brush-size-value">20</span></label>
+                    <input type="range" id="brush-size" min="5" max="50" value="20" class="editor-slider">
+                </div>
+                <div class="editor-control-group action-buttons">
+                    <button id="eraser-btn" title="Eraser Mode">Eraser</button>
+                    <button id="clear-canvas-btn" title="Clear Canvas">Clear</button>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="create-slime-btn">Create Slime</button>
+                <button id="close-editor-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ui-container">
+        <h1 id="main-title">Slimey Logos</h1>
+        <p>Click and drag the logo to see the slime physics!</p>
+        <div class="upload-container">
+            <label for="image-upload" class="upload-label">Upload your own image to slime-ify it!</label>
+            <input type="file" id="image-upload" accept="image/*">
+        </div>
+    </div>
+    <div id="canvas-container"></div>
+    <div id="toolbox">
+        <button id="tool-hand" class="tool-btn active" title="Hand Tool (Grab Slime) [H]">✋</button>
+        <button id="tool-bomb" class="tool-btn" title="Bomb Tool (Click to Place) [B]">💣</button>
+        <button id="tool-darken" class="tool-btn" title="Darken Tool (Click and Drag) [D]">🖌️</button>
+    </div>
+    <div id="mobile-controls" class="hidden">
+        <button id="mobile-respawn-btn" title="Respawn Slime (R)">🔄</button>
+        <button id="mobile-ui-toggle-btn" title="Toggle UI (M)">👁️</button>
+    </div>
+    <audio id="bg-music" loop src="./nintendo 3ds photo album.mp3"></audio>
+    <script>
+        window.matter_js_loaded = new Promise(resolve => {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js';
+            script.onload = () => {
+                resolve();
+            };
+            document.body.appendChild(script);
+        });
+    </script>
+    <script type="importmap">
+    {
+      "imports": {
+        "@websim/websim-socket": "https://esm.websim.com/@websim/websim-socket"
+      }
+    }
+    </script>
+    <script type="module" src="editor.js"></script>
+    <script type="module" src="main.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>

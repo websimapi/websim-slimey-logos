@@ -1,0 +1,29 @@
+{
+  "database": {
+    "schema": {
+      "ai_images": {
+        "id": {
+          "type": "uuid",
+          "description": "The unique identifier for the generated image record."
+        },
+        "prompt": {
+          "type": "text",
+          "description": "The user prompt used to generate the image."
+        },
+        "image_url": {
+          "type": "text",
+          "description": "The URL of the generated image."
+        },
+        "user_id": {
+          "type": "uuid",
+          "description": "The ID of the user who generated the image."
+        },
+        "created_at": {
+          "type": "timestamptz",
+          "description": "The timestamp when the image was generated."
+        }
+      }
+    }
+  }
+}
+
